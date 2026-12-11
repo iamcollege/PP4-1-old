@@ -1,0 +1,66 @@
+﻿<Window x:Class="PRACTIC.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Запись в кружки" Height="1000" Width="600" MinHeight="750" MinWidth="450"
+        Background="{StaticResource BrushPrimary}">
+    <Window.Resources>
+        <Style x:Key="NavigationButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushAccent}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="4,7"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource BrushAccentLight}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource BrushPrimary}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="62"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource BrushPrimary}" Padding="20,0">
+            <Grid>
+                <TextBlock Text="Детские кружки" Style="{StaticResource BlockHeader}" HorizontalAlignment="Left"/>
+                <Button Name="BtnLogin" Content="Авторизация" Style="{StaticResource NavigationButton}" HorizontalAlignment="Right" Click="BtnLogin_Click"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="NavigationColumn" Width="0"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel x:Name="NavigationPanel" Grid.Column="0" Margin="18,8,8,12" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Button Name="BtnBack" Content="Назад" Style="{StaticResource NavigationButton}" Click="BtnBack_Click"/>
+                    <Button Name="BtnLogout" Content="Выйти" Style="{StaticResource NavigationButton}" Click="BtnLogout_Click"/>
+                </StackPanel>
+                <StackPanel>
+                    <Button Name="BtnClubs" Content="Все кружки" Style="{StaticResource NavigationButton}" Click="BtnClubs_Click"/>
+                    <Button Name="BtnProfile" Content="Профиль" Style="{StaticResource NavigationButton}" Click="BtnProfile_Click"/>
+                </StackPanel>
+            </DockPanel>
+
+            <Frame Grid.Column="1" Name="FrameMain" Margin="14,8,14,12" NavigationUIVisibility="Hidden" Navigated="FrameMain_Navigated"/>
+        </Grid>
+    </Grid>
+</Window>

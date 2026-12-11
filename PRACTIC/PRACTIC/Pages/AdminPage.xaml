@@ -1,0 +1,33 @@
+﻿<Page x:Class="PRACTIC.Pages.AdminPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Управление кружками">
+    <Grid Background="{StaticResource BrushPrimary}" Margin="14,10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Управление кружками" Style="{StaticResource BlockHeader}" HorizontalAlignment="Left" Margin="0,0,0,15"/>
+
+        <!-- Таблица кружков -->
+        <DataGrid Grid.Row="1" Name="GridClubs" AutoGenerateColumns="False" IsReadOnly="True" 
+                  Background="{StaticResource BrushSurface}" RowBackground="{StaticResource BrushSurface}"
+                  BorderBrush="{StaticResource BrushSecondary}" GridLinesVisibility="Horizontal" HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="200"/>
+                <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
+                <DataGridTextColumn Header="Мест" Binding="{Binding MaxCapacity}" Width="70"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Кнопки управления -->
+        <StackPanel Grid.Row="2" Orientation="Vertical" HorizontalAlignment="Stretch" Margin="0,10,0,0">
+            <Button Content="Добавить" Style="{StaticResource RedButton}" Margin="0,2" Click="BtnAdd_Click"/>
+            <Button Content="Редактировать" Style="{StaticResource RedButton}" Margin="0,2" Click="BtnEdit_Click"/>
+            <Button Content="Удалить" Style="{StaticResource RedButton}" Margin="0,2" Click="BtnDelete_Click"/>
+        </StackPanel>
+    </Grid>
+</Page>
