@@ -98,6 +98,11 @@ namespace PRACTIC.Windows
                 MessageBox.Show("Выберите дни недели."); return;
             }
 
+            if (start1 >= end1 || start2 >= end2)
+            {
+                MessageBox.Show("Время окончания должно быть позже времени начала."); return;
+            }
+
             int day1 = (int)ComboDay1.SelectedValue;
             int day2 = (int)ComboDay2.SelectedValue;
 
@@ -111,7 +116,15 @@ namespace PRACTIC.Windows
                 // СОЗДАНИЕ НОВОГО КРУЖКА
                 var newClub = new Club { Name = name, Description = desc, MaxCapacity = capacity };
                 App.Context.Club.Add(newClub);
-                App.Context.SaveChanges(); // Сохраняем, чтобы получить ID кружка
+                try
+                {
+                    App.Context.SaveChanges(); // Сохраняем, чтобы получить ID кружка
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Не удалось сохранить кружок: {ex.Message}", "Ошибка базы данных", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
 
                 // Создаем расписание
                 App.Context.Schedule.Add(new Schedule { ClubId = newClub.Id, DayOfWeek = day1, TimeStart = start1, TimeEnd = end1 });
@@ -128,6 +141,12 @@ namespace PRACTIC.Windows
                 var oldSchedules = App.Context.Schedule.Where(s => s.ClubId == _editingClub.Id).ToList();
                 if (oldSchedules.Count > 0)
                 {
+                    var oldScheduleIds = oldSchedules.Select(s => s.Id).ToList();
+                    var oldEnrollments = App.Context.Enrollment
+                        .Where(enrollment => oldScheduleIds.Contains(enrollment.ScheduleId))
+                        .ToList();
+
+                    App.Context.Enrollment.RemoveRange(oldEnrollments);
                     App.Context.Schedule.RemoveRange(oldSchedules);
                 }
 
@@ -136,8 +155,15 @@ namespace PRACTIC.Windows
                 App.Context.Schedule.Add(new Schedule { ClubId = _editingClub.Id, DayOfWeek = day2, TimeStart = start2, TimeEnd = end2 });
             }
 
-            App.Context.SaveChanges();
-            DialogResult = true;
+            try
+            {
+                App.Context.SaveChanges();
+                DialogResult = true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Не удалось сохранить расписание: {ex.Message}", "Ошибка базы данных", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

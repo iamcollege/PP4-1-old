@@ -22,7 +22,6 @@ namespace PRACTIC.Pages
             foreach (var club in clubs)
             {
                 var schedules = App.Context.Schedule.Where(s => s.ClubId == club.Id).ToList();
-                if (schedules.Count == 0) continue; // Если админ не добавил расписание, не показываем
 
                 Border card = new Border
                 {
@@ -40,6 +39,20 @@ namespace PRACTIC.Pages
 
                 var taken = App.Context.Enrollment.Count(e => e.Schedule.ClubId == club.Id);
                 stack.Children.Add(new TextBlock { Text = $"Свободно: {club.MaxCapacity - taken} из {club.MaxCapacity}", FontSize = 12, Foreground = Brushes.Gray, Margin = new Thickness(0, 0, 0, 10) });
+
+                if (schedules.Count == 0)
+                {
+                    stack.Children.Add(new TextBlock
+                    {
+                        Text = "Расписание пока не добавлено. Запись недоступна.",
+                        FontSize = 13,
+                        Foreground = Brushes.Gray,
+                        TextWrapping = TextWrapping.Wrap
+                    });
+                    card.Child = stack;
+                    ClubsPanel.Children.Add(card);
+                    continue;
+                }
 
                 WrapPanel daysPanel = new WrapPanel();
                 stack.Children.Add(new TextBlock

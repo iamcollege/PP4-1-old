@@ -25,7 +25,8 @@ namespace PRACTIC.Pages
 
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
         {
-            var user = App.Context.User.FirstOrDefault(u => u.Login == TBoxLogin.Text && u.Password == PBoxPassword.Password);
+            var login = TBoxLogin.Text.Trim();
+            var user = App.Context.User.FirstOrDefault(u => u.Login == login && u.Password == PBoxPassword.Password);
             if (user != null)
             {
                 App.CurrentUser = user; // Сохраняем сессию

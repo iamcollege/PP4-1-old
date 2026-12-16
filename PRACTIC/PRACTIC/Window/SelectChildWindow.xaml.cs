@@ -1,4 +1,5 @@
 ﻿using PRACTIC.Entities;
+using System.Data;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -20,6 +21,8 @@ namespace PRACTIC.Windows
         {
             if (ListChildren.SelectedItem is Child child)
             {
+                using (var transaction = App.Context.Database.BeginTransaction(IsolationLevel.Serializable))
+                {
                 var schedule = App.Context.Schedule.FirstOrDefault(s => s.Id == _scheduleId);
                 if (schedule == null)
                 {
@@ -76,10 +79,20 @@ namespace PRACTIC.Windows
                     ScheduleId = _scheduleId,
                     EnrolledAt = System.DateTime.Now
                 });
-                App.Context.SaveChanges();
+                try
+                {
+                    App.Context.SaveChanges();
+                    transaction.Commit();
+                }
+                catch (System.Exception ex)
+                {
+                    MessageBox.Show($"Не удалось записать ребёнка: {ex.Message}", "Ошибка базы данных", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
 
                 MessageBox.Show("Ребёнок успешно записан!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
                 DialogResult = true;
+                }
             }
             else
             {

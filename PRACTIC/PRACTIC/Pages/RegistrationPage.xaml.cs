@@ -1,5 +1,6 @@
 ﻿using PRACTIC.Entities;
 using System.Linq;
+using System.Net.Mail;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -38,6 +39,27 @@ namespace PRACTIC.Pages
                 return;
             }
 
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                ShowError("Введите email.");
+                return;
+            }
+
+            try
+            {
+                var mailAddress = new MailAddress(email);
+                if (!string.Equals(mailAddress.Address, email, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    ShowError("Введите корректный email.");
+                    return;
+                }
+            }
+            catch (System.FormatException)
+            {
+                ShowError("Введите корректный email.");
+                return;
+            }
+
             // Проверка на существующий логин
             if (App.Context.User.Any(u => u.Login == login))
             {
@@ -55,8 +77,16 @@ namespace PRACTIC.Pages
                 RoleId = 2 // Жестко задаем роль Родителя
             };
 
-            App.Context.User.Add(user);
-            App.Context.SaveChanges();
+            try
+            {
+                App.Context.User.Add(user);
+                App.Context.SaveChanges();
+            }
+            catch (System.Exception ex)
+            {
+                ShowError($"Не удалось завершить регистрацию: {ex.Message}");
+                return;
+            }
 
             MessageBox.Show("Регистрация прошла успешно. Теперь войдите в систему.",
                 "Готово", MessageBoxButton.OK, MessageBoxImage.Information);

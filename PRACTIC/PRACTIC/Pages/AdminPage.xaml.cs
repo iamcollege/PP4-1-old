@@ -47,9 +47,26 @@ namespace PRACTIC.Pages
                                              "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (result == MessageBoxResult.Yes)
                 {
-                    App.Context.Club.Remove(selectedClub);
-                    App.Context.SaveChanges();
-                    LoadClubs();
+                    var schedules = App.Context.Schedule
+                        .Where(s => s.ClubId == selectedClub.Id)
+                        .ToList();
+                    var scheduleIds = schedules.Select(s => s.Id).ToList();
+                    var enrollments = App.Context.Enrollment
+                        .Where(enrollment => scheduleIds.Contains(enrollment.ScheduleId))
+                        .ToList();
+
+                    try
+                    {
+                        App.Context.Enrollment.RemoveRange(enrollments);
+                        App.Context.Schedule.RemoveRange(schedules);
+                        App.Context.Club.Remove(selectedClub);
+                        App.Context.SaveChanges();
+                        LoadClubs();
+                    }
+                    catch (System.Exception ex)
+                    {
+                        MessageBox.Show($"Не удалось удалить кружок: {ex.Message}", "Ошибка базы данных", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
                 }
             }
             else
